@@ -2,18 +2,16 @@
 
 *Trust no file.*
 
-**Staged appraisal for digital collections — no server required.**
+**Staged appraisal for digital collections.**
 
 The Ex-Files helps library and archive staff work through large born-digital or digitised
-collections — a box of CDs, a donated hard drive, a legacy file share — and decide what
-is actually worth preserving, without needing specialist digital preservation skills.
+collections and decide what is actually worth preserving, without needing specialist digital preservation skills.
 
 It scans a folder, works out what everything is, clears the obvious junk automatically,
-then lets a team whittle the rest down in rounds: a quick yes/no pass first, then
+then lets a team whittle the rest down in rounds.A quick yes/no pass first, then
 progressively more considered keep / maybe / discard decisions.
 
-The Ex-Files is a desktop app. A team shares a **project folder** on an ordinary shared
-network drive; there is no server to set up and nothing for IT to run.
+The Ex-Files uses shared **project folders** to organise work.
 
 > Status: early prototype (v0.4). Feedback and contributions welcome.
 
@@ -52,8 +50,7 @@ Shared drive/CD project/
   decisions/0001.jsonl    one append-only decision log per person
 ```
 
-Each person only ever writes to their own decision log, which is what makes this safe on
-network drives (where shared databases are unreliable). Each computer keeps a local
+Each person only ever writes to their own decision log. Each computer keeps a local
 working copy and merges everyone's logs into it.
 
 ## Features
@@ -89,7 +86,7 @@ working copy and merges everyone's logs into it.
 - **Tamper evidence**: each decision log line includes a hash of the line before it, so
   hand-edited or truncated logs are detected and flagged in the app.
 
-## Security model — please read
+## Security model
 
 Without a server, The Ex-Files can't *enforce* access the way a web system can:
 
@@ -110,15 +107,17 @@ Without a server, The Ex-Files can't *enforce* access the way a web system can:
    - **Older Intel Mac:** `The-Ex-Files-mac-intel.zip`
 2. Unzip it anywhere. No installer and no admin rights are needed.
 3. Open it. **Windows:** double-click `The-Ex-Files.exe` in the folder. **Mac:** double-click
-   `The Ex-Files.app` (you can drag it into Applications first).
+   `The Ex-Files.app`.
 4. It opens in your web browser. A small window shows the running log; keep it open while
    you work and close it to quit.
 
-Everything is included: Siegfried (format identification), Tesseract (OCR), ffmpeg (audio
-and video previews) and a PDF renderer. LibreOffice isn't included; if it's installed,
+Everything that is included: Siegfried (format identification), Tesseract (OCR), ffmpeg (audio
+and video previews) and a PDF renderer. 
+
+LibreOffice isn't included; if it's installed,
 The Ex-Files uses it for Word, Excel and PowerPoint previews.
 
-**The first time you open it** you'll see a warning, because the app isn't code-signed yet:
+**The first time you open it** you'll see a warning, because the app isn't code-signed:
 
 - **Windows:** "Windows protected your PC" → click **More info** → **Run anyway**.
 - **Mac:** "can't be opened because Apple cannot check it" → click **Done**, then go to
@@ -179,6 +178,8 @@ See `THIRD-PARTY-NOTICES.md` for the licences of the bundled programs.
 - Sensitive-information scanning (bulk_extractor) for access restrictions
 - Format risk flags and PREMIS event export
 - Disc-image (ISO) aware ingest
+- Recording of Siegfried version and PRONOM signature release used for each scan
+- Admin "Update format signature" option
 
 ## Licence
 
