@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}The Ex-Files{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script>
+    // send browser-side errors to the app's log
+    (() => {
+      const send = (message, where) => { try { navigator.sendBeacon("/api/client-log", new Blob([JSON.stringify({ page: location.pathname, message, where })], { type: "application/json" })); } catch {} };
+      window.addEventListener("error", (e) => send(e.message, `${e.filename}:${e.lineno}`));
+      window.addEventListener("unhandledrejection", (e) => send(String(e.reason), "promise"));
+    })();
+  </script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="/">The Ex-Files</a>
+    <nav>
+      {% if project %}<span class="proj-name">{{ project.meta.name }}</span>{% endif %}
+      {% if user %}
+        <a href="/c/1">Overview</a>
+        <a href="/export">Export</a>
+        {% if user.role == "admin" %}<a href="/admin/users">People</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="who">
+      {% if user %}
+      <span>{{ user.display_name }} <small>{{ user.role }}</small></span>
+      <form method="post" action="/logout"><button class="link">Log out</button></form>
+      {% endif %}
+      {% if project %}
+      <form method="post" action="/close-project"><button class="link">Switch project</button></form>
+      {% endif %}
+    </div>
+  </header>
+  {% block body %}{% endblock %}
+</body>
+</html>

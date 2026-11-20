@@ -7,3 +7,8 @@ collections/
 .pytest_cache/
 build/
 dist/
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj

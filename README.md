@@ -2,16 +2,18 @@
 
 *Trust no file.*
 
-**Staged appraisal for digital collections.**
+**Staged appraisal for digital collections — no server required.**
 
 The Ex-Files helps library and archive staff work through large born-digital or digitised
-collections and decide what is actually worth preserving, without needing specialist digital preservation skills.
+collections — a box of CDs, a donated hard drive, a legacy file share — and decide what
+is actually worth preserving, without needing specialist digital preservation skills.
 
 It scans a folder, works out what everything is, clears the obvious junk automatically,
-then lets a team whittle the rest down in rounds. A quick yes/no pass first, then
+then lets a team whittle the rest down in rounds: a quick yes/no pass first, then
 progressively more considered keep / maybe / discard decisions.
 
-A team shares a **project folder** on a shared network drive.
+The Ex-Files is a desktop app. A team shares a **project folder** on an ordinary shared
+network drive; there is no server to set up and nothing for IT to run.
 
 > Status: early prototype (v0.4). Feedback and contributions welcome.
 
@@ -20,7 +22,7 @@ A team shares a **project folder** on a shared network drive.
 1. **Someone creates a project.** They choose the collection folder and a project folder
    on the shared drive, and pick a username and PIN. They become the project's **admin**
    and are shown a one-time **recovery code** in case they forget their PIN.
-2. **The admin scans the collection.** The Ex-Files reads every file,
+2. **The admin scans the collection.** The Ex-Files reads every file (never changing it),
    records checksums, identifies formats, makes thumbnails and OCRs scanned PDFs.
 3. **The admin adds the team** under *People*, setting a username and PIN for each person.
 4. **Everyone else opens the same project folder** in The Ex-Files on their own computer, logs
@@ -50,7 +52,8 @@ Shared drive/CD project/
   decisions/0001.jsonl    one append-only decision log per person
 ```
 
-Each person only ever writes to their own decision log. Each computer keeps a local
+Each person only ever writes to their own decision log, which is what makes this safe on
+network drives (where shared databases are unreliable). Each computer keeps a local
 working copy and merges everyone's logs into it.
 
 ## Features
@@ -105,7 +108,7 @@ Without a server, The Ex-Files can't *enforce* access the way a web system can:
    - **Windows:** `The-Ex-Files-windows.zip`
    - **Mac with Apple Silicon** (M1 or later): `The-Ex-Files-mac-apple-silicon.zip`
    - **Older Intel Mac:** `The-Ex-Files-mac-intel.zip`
-2. Unzip it anywhere.
+2. Unzip it anywhere. No installer and no admin rights are needed.
 3. Open it. **Windows:** double-click `The-Ex-Files.exe` in the folder. **Mac:** double-click
    `The Ex-Files.app` (you can drag it into Applications first).
 4. It opens in your web browser. A small window shows the running log; keep it open while
@@ -115,7 +118,7 @@ Everything is included: Siegfried (format identification), Tesseract (OCR), ffmp
 and video previews) and a PDF renderer. LibreOffice isn't included; if it's installed,
 The Ex-Files uses it for Word, Excel and PowerPoint previews.
 
-**The first time you open it** you'll see a warning, because the app isn't code-signed:
+**The first time you open it** you'll see a warning, because the app isn't code-signed yet:
 
 - **Windows:** "Windows protected your PC" → click **More info** → **Run anyway**.
 - **Mac:** "can't be opened because Apple cannot check it" → click **Done**, then go to

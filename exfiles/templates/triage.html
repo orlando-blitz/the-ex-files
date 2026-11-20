@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Round {{ rnd }} · {{ col.name }} · The Ex-Files{% endblock %}
+{% block bodyclass %}triage-body{% endblock %}
+{% block body %}
+<div class="triage" id="app"
+     data-cid="{{ col.id }}" data-round="{{ rnd }}"
+     data-choices='{{ choices|tojson }}' data-flags='{{ flag_labels|tojson }}'>
+  <div class="tbar">
+    <div class="tbar-left">
+      <a href="/c/{{ col.id }}" class="crumb">{{ col.name }}</a>
+      <nav class="round-tabs">
+        {% for n in rounds %}<a href="/c/{{ col.id }}/round/{{ n }}" class="{{ 'on' if n == rnd }}">R{{ n }}</a>{% endfor %}
+      </nav>
+      <b class="round-title">{{ round_name }}</b>
+    </div>
+    <div class="tbar-right">
+      <div class="seg" id="status-tabs">
+        <button data-status="undecided" class="on">To decide</button>
+        <button data-status="">All</button>
+        {% for c in choices %}<button data-status="{{ c }}">{{ c|capitalize }}</button>{% endfor %}
+      </div>
+      <input type="search" id="q" placeholder="Search names and text…">
+      <button class="link" id="help-btn" title="Keyboard shortcuts">?</button>
+    </div>
+  </div>
+
+  <aside class="facets" id="facets"></aside>
+
+  <section class="grid-wrap">
+    <div class="selbar" id="selbar" hidden>
+      <span id="selcount"></span>
+      {% for c in choices %}<button class="d-{{ c }}" data-bulk="{{ c }}">{{ c|capitalize }} selected</button>{% endfor %}
+      <button class="link" id="clearsel">Clear</button>
+    </div>
+    <div class="viewbar">
+      <span id="count" class="muted"></span>
+      <span class="viewbar-actions">
+        Everything in this view:
+        {% for c in choices %}<button class="small d-{{ c }}" data-all="{{ c }}">{{ c|capitalize }}</button>{% endfor %}
+      </span>
+    </div>
+    <div class="grid" id="grid" tabindex="0"></div>
+    <div class="more"><button id="more" hidden>Load more</button></div>
+  </section>
+
+  <aside class="preview" id="preview"><p class="muted pad">Select a file to preview it.</p></aside>
+
+  <footer class="buckets">
+    {% for c in ["discard", "maybe", "keep"] if c in choices %}
+    <div class="bucket d-{{ c }}" data-bucket="{{ c }}">
+      <b>{{ c|capitalize }}</b>
+      <kbd>{{ {"keep": "→", "discard": "←", "maybe": "↓"}[c] }}</kbd>
+      <span class="muted small">drop files here</span>
+    </div>
+    {% endfor %}
+  </footer>
+</div>
+
+<dialog id="help">
+  <h2>Keyboard shortcuts</h2>
+  <table class="keys">
+    <tr><td><kbd>→</kbd></td><td>Keep</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Discard</td></tr>
+    {% if "maybe" in choices %}<tr><td><kbd>↓</kbd></td><td>Maybe</td></tr>{% else %}<tr><td><kbd>↓</kbd></td><td>Skip for now</td></tr>{% endif %}
+    <tr><td><kbd>↑</kbd></td><td>Undo your last decision (press again to keep going back)</td></tr>
+    <tr><td><kbd>Shift</kbd> + arrows, or <kbd>J</kbd><kbd>K</kbd></td><td>Move around without deciding</td></tr>
+    <tr><td><kbd>Y</kbd> <kbd>N</kbd> <kbd>M</kbd></td><td>Also keep / discard / maybe</td></tr>
+    <tr><td><kbd>X</kbd> or <kbd>Space</kbd></td><td>Select / unselect file (shift-click selects a range)</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Select all loaded files</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Clear selection</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Open the original in a new tab</td></tr>
+    <tr><td><kbd>/</kbd></td><td>Search</td></tr>
+  </table>
+  <p class="muted small">With files selected, the arrow keys decide all of them. Decisions are recorded under your name and can be changed at any time.</p>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+<script src="/static/triage.js"></script>
+{% endblock %}

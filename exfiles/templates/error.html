@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · The Ex-Files{% endblock %}
+{% block body %}
+<main class="narrow">
+  <section class="card">
+    <h1>Something went wrong</h1>
+    <p>The error has been recorded in the log. Nothing in your collection has been changed.</p>
+    <p class="small">Log file: <code>{{ logfile }}</code></p>
+    <p class="small">If you report this, include the last few lines from that file or from the Terminal window.</p>
+    <p><a class="button" href="/">Back</a></p>
+  </section>
+</main>
+{% endblock %}

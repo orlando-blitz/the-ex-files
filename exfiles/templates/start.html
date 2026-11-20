@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}The Ex-Files{% endblock %}
+{% block body %}
+<main class="mid">
+  <h1 class="hero">The Ex-Files</h1>
+  <p class="tagline">Trust no file.</p>
+  <p class="muted">Staged appraisal of digital collections. A project lives in a folder on your shared drive; everyone on the team opens the same folder.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <div class="two">
+    <section class="card">
+      <h2>Open a project</h2>
+      {% if recent %}
+      <div class="recent">
+        {% for r in recent %}
+        <form method="post" action="/start/open">
+          <input type="hidden" name="path" value="{{ r.path }}">
+          <button class="recent-item"><b>{{ r.name }}</b><span class="muted small">{{ r.path }}</span></button>
+        </form>
+        {% endfor %}
+      </div>
+      <p class="muted small">Or open another:</p>
+      {% endif %}
+      <form method="post" action="/start/open">
+        <label>Project folder
+          <span class="pick"><input name="path" required value="{{ form.path or '' }}" placeholder="e.g. S:\Digital\CD project"><button type="button" data-pick>Browse…</button></span>
+        </label>
+        <button class="primary">Open</button>
+      </form>
+      <p class="muted small">Your project admin will have given you a username and PIN.</p>
+    </section>
+
+    <section class="card">
+      <h2>Create a new project</h2>
+      <p class="muted small">You'll be the admin of this project and set up logins for everyone else.</p>
+      <form method="post" action="/start/create" autocomplete="off">
+        <label>Project name <input name="name" autocomplete="off" data-lpignore="true" data-1p-ignore value="{{ form.name or '' }}" placeholder="e.g. CD collection appraisal"></label>
+        <label>Collection to appraise <span class="muted small">(read only, never changed)</span>
+          <span class="pick"><input name="source" required value="{{ form.source or '' }}"><button type="button" data-pick>Browse…</button></span>
+        </label>
+        <label>Where to keep the project <span class="muted small">(a new or empty folder on the shared drive)</span>
+          <span class="pick"><input name="folder" required value="{{ form.folder or '' }}"><button type="button" data-pick>Browse…</button></span>
+        </label>
+        <div class="row">
+          <label>Your username <input name="username" required value="{{ form.username or '' }}" autocomplete="off" data-lpignore="true" data-1p-ignore></label>
+          <label>Your name <span class="muted small">(optional)</span> <input name="display_name" value="{{ form.display_name or '' }}" autocomplete="off" data-lpignore="true" data-1p-ignore></label>
+        </div>
+        <div class="row">
+          <label>Choose a PIN <input name="pin" type="password" minlength="4" required autocomplete="new-password"></label>
+          <label>PIN again <input name="pin2" type="password" minlength="4" required autocomplete="new-password"></label>
+        </div>
+        <button class="primary">Create project</button>
+      </form>
+    </section>
+  </div>
+  <p class="muted center small">The Ex-Files {{ version }}</p>
+</main>
+<script>
+document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", async () => {
+  b.disabled = true; const old = b.textContent; b.textContent = "Choosing…";
+  try {
+    const r = await fetch("/api/pick-folder", { method: "POST" });
+    const j = await r.json();
+    if (j.path) b.previousElementSibling.value = j.path;
+  } finally { b.disabled = false; b.textContent = old; }
+}));
+</script>
+{% endblock %}
