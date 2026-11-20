@@ -60,7 +60,18 @@ def run_desktop(port: int | None = None, open_browser: bool = True, verbose: boo
     return 0
 
 
+def use_utf8_output() -> None:
+    """Windows consoles and build logs often default to an old character set (cp1252) that
+    can't print symbols like ✓; switch output to UTF-8 so nothing crashes on printing."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    use_utf8_output()
     from .tools import use_bundled_tools
     use_bundled_tools()
     argv = sys.argv[1:] if argv is None else argv

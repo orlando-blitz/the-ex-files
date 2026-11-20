@@ -35,14 +35,16 @@ def _rel(settings: Settings, sha: str, suffix: str) -> tuple[Path, str]:
     return full, rel
 
 
-def _run(cmd: list[str]) -> bool:
+def _run(cmd: list[str], quiet: bool = False) -> bool:
+    """Run a helper program. quiet=True for attempts that are allowed to fail (there's a fallback)."""
     try:
         subprocess.run(cmd, capture_output=True, timeout=TIMEOUT, check=True)
         log.debug("ran %s", Path(cmd[0]).name)
         return True
     except subprocess.CalledProcessError as e:
         err = (e.stderr or b"").decode(errors="replace").strip().splitlines()[-3:]
-        log.warning("%s failed (exit %s) on %s: %s", Path(cmd[0]).name, e.returncode, _target(cmd), " | ".join(err))
+        log.log(logging.DEBUG if quiet else logging.WARNING, "%s failed (exit %s) on %s: %s",
+                Path(cmd[0]).name, e.returncode, _target(cmd), " | ".join(err))
     except subprocess.TimeoutExpired:
         log.warning("%s timed out after %ss on %s", Path(cmd[0]).name, TIMEOUT, _target(cmd))
     except FileNotFoundError:
@@ -102,9 +104,12 @@ def thumb_video(src: Path, dest: Path, size: int) -> bool:
     ffmpeg = ffmpeg_exe()
     if not ffmpeg:
         return False
-    for ss in ("00:00:02", "00:00:00"):
+    # A frame 2 seconds in usually beats a black opening frame; very short clips fall back to the start.
+    for ss, quiet in (("00:00:02", True), ("00:00:00", False)):
+        dest.unlink(missing_ok=True)
         if _run([ffmpeg, "-y", "-loglevel", "error", "-ss", ss, "-i", str(src), "-frames:v", "1",
-                 "-vf", f"scale={size}:-2", str(dest)]) and dest.exists():
+                 "-vf", f"scale={size}:-2", "-update", "1", str(dest)], quiet=quiet) \
+                and dest.exists() and dest.stat().st_size > 0:
             return True
     return False
 
@@ -116,7 +121,7 @@ def thumb_audio(src: Path, dest: Path, size: int) -> bool:
     h = max(60, size // 3)
     return _run([ffmpeg, "-y", "-loglevel", "error", "-i", str(src), "-filter_complex",
                  f"aformat=channel_layouts=mono,showwavespic=s={size}x{h}:colors=#8a8d92",
-                 "-frames:v", "1", str(dest)]) and dest.exists()
+                 "-frames:v", "1", "-update", "1", str(dest)]) and dest.exists()
 
 
 def office_to_pdf(src: Path, dest: Path) -> bool:

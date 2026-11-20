@@ -1,6 +1,6 @@
 [project]
 name = "the-ex-files"
-version = "0.4.0"
+version = "0.4.1"
 description = "Staged appraisal and triage of digital collections for libraries and archives"
 readme = "README.md"
 license = { text = "Apache-2.0" }

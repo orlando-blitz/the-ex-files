@@ -200,7 +200,8 @@ def create_app(secret_key: str | None = None) -> FastAPI:
         cmd = [sys.executable, "--pick-folder"] if getattr(sys, "frozen", False) \
             else [sys.executable, "-m", "exfiles", "pick-folder"]
         try:
-            out = subprocess.run(cmd, capture_output=True, text=True, timeout=600).stdout.strip()
+            out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                 timeout=600).stdout.strip()
         except (subprocess.SubprocessError, OSError):
             out = ""
         return {"path": out}

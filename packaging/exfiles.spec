@@ -25,4 +25,4 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="The-Ex-Files", consol
 coll = COLLECT(exe, a.binaries, a.datas, name="The-Ex-Files")
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="The Ex-Files.app", bundle_identifier="org.exfiles.app",
-                 info_plist={"CFBundleShortVersionString": "0.4.0", "LSMinimumSystemVersion": "11.0"})
+                 info_plist={"CFBundleShortVersionString": "0.4.1", "LSMinimumSystemVersion": "11.0"})
