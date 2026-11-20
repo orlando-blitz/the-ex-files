@@ -1,0 +1,36 @@
+[project]
+name = "the-ex-files"
+version = "0.4.0"
+description = "Staged appraisal and triage of digital collections for libraries and archives"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Orlando Blitz" }]
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "sqlalchemy>=2.0",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.9",
+  "itsdangerous>=2.1",
+  "pillow>=10",
+  "pypdf>=4",
+  "pypdfium2>=4",
+  "imageio-ffmpeg>=0.5",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6"]
+
+[project.scripts]
+exfiles = "exfiles.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["exfiles*"]
+
+[tool.setuptools.package-data]
+exfiles = ["templates/*.html", "static/*", "static/fonts/*", "default_config.toml"]

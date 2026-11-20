@@ -1,0 +1,45 @@
+# The Ex-Files project settings. Each project gets a copy of this file as config.toml in its
+# project folder, so everyone on the project shares the same rounds and rules.
+# Edit that copy (before triage starts, ideally) to adapt it for your collection.
+
+[ingest]
+thumbnail_size = 320
+make_thumbnails = true
+# Converting Office files with LibreOffice is slow; turn on if you need previews of them.
+convert_office = false
+# OCR scanned PDFs that have no text layer (uses ocrmypdf if installed, else tesseract).
+ocr_pdfs = true
+ocr_max_pages = 5
+ocr_language = "eng"
+# Characters of extracted text kept per file for search and preview.
+text_excerpt_chars = 20000
+
+[round0]
+# Files matching any of these rules are flagged automatically for staff to confirm.
+flag_zero_byte = true
+flag_duplicates = true
+# Case-insensitive glob patterns for system / junk files.
+junk_patterns = [
+  "Thumbs.db", "ehthumbs.db", "desktop.ini", ".DS_Store", "._*",
+  "~$*", "*.tmp", "*.temp", "*.bak", "~*.tmp", "*.lnk",
+  ".Spotlight-V100*", ".Trashes*", ".fseventsd*", "__MACOSX*",
+]
+# Optional: a text file with one known-software hash per line (MD5 or SHA-256),
+# e.g. exported from the NIST NSRL RDS. Leave empty to disable.
+known_hash_list = ""
+
+# Triage rounds after Round 0. Add more rounds as needed.
+[[rounds]]
+number = 1
+name = "First pass"
+choices = ["keep", "discard"]
+
+[[rounds]]
+number = 2
+name = "Considered review"
+choices = ["keep", "maybe", "discard"]
+
+[[rounds]]
+number = 3
+name = "Final decisions"
+choices = ["keep", "discard"]

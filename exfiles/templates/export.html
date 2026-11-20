@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Export · {{ project.meta.name }} · The Ex-Files{% endblock %}
+{% block body %}
+<main class="mid">
+  <h1>Export the kept files</h1>
+  <p class="muted">The final step. A project admin reviews the outcome and approves it with their PIN. The Ex-Files then copies every kept file into a new folder, keeping the original folder structure, and checks each copy against its checksum from the scan. Originals are never moved or changed.</p>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if status.message %}
+  <p class="notice" id="export-status" data-running="{{ 1 if status.running else 0 }}">
+    <span class="pill {{ 'ingesting' if status.running else ('error' if 'fail' in status.message or 'problem' in status.message else 'ready') }}">{{ "exporting" if status.running else "export" }}</span>
+    <span class="msg">{{ status.message }}</span>
+  </p>
+  {% if status.result and status.result.failures %}
+  <section class="card warn">
+    <b>Files that need attention</b>
+    <ul class="small">{% for f in status.result.failures %}<li><code>{{ f.path }}</code>: {{ f.problem }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <div class="totals three">
+    <div class="t-keep"><b>{{ plan.files|length }}</b><span>files to export · {{ plan.total_bytes|size }}</span></div>
+    <div class="{{ 't-discard' if plan.pending else '' }}"><b>{{ plan.pending }}</b><span>still need a decision</span></div>
+    <div><b>{{ kept_dupes }}</b><span>identical copies among the kept files</span></div>
+  </div>
+
+  {% if plan.pending %}
+  <section class="card warn">
+    <b>Not ready yet.</b> {{ plan.pending }} files are still waiting for a decision in one of the rounds. Every file needs to be kept or discarded before an export can be approved. <a href="/c/1">Go to the overview</a>
+  </section>
+  {% elif not plan.files %}
+  <section class="card warn"><b>Nothing has been kept</b>, so there's nothing to export.</section>
+  {% elif user.role != "admin" %}
+  <section class="card"><p>Everything has been decided. A project admin needs to review and approve the export.</p></section>
+  {% else %}
+  <section class="card">
+    <h2>Approve and export</h2>
+    {% if not source %}<p class="error">Can't find the collection folder from this computer. Set it on the overview page first.</p>{% endif %}
+    <form method="post" action="/export">
+      <label>Export to (an existing folder; The Ex-Files creates a new folder inside it)
+        <span class="pick"><input name="dest" required value="{{ form.dest if form else '' }}"><button type="button" data-pick>Browse…</button></span>
+      </label>
+      <label>New folder name <input name="name" required value="{{ default_name }}"></label>
+      <label class="check"><input type="checkbox" name="bag" value="1" checked> Package as a BagIt bag <span class="muted small">(standard for transfer to preservation systems; recommended)</span></label>
+      <label class="check"><input type="checkbox" name="one_copy" value="1" {{ "checked" if one_copy }}> Export only one copy of identical files <span class="muted small">(the others are listed in duplicates-not-copied.txt)</span></label>
+      <label>Approval note <span class="muted small">(optional, saved with the export)</span>
+        <textarea name="note" rows="2" placeholder="e.g. Approved for transfer to the digital preservation system">{{ form.note if form else '' }}</textarea></label>
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> I have reviewed the decisions for this project and approve this export.</label>
+      <div class="row">
+        <label>Your PIN <input name="pin" type="password" required autocomplete="current-password"></label>
+        <button class="primary" {{ "disabled" if status.running or not source }}>Approve and export {{ plan.files|length }} files</button>
+      </div>
+    </form>
+    <p class="muted small">The export folder will contain the files, a SHA-256 manifest, the full appraisal report (who decided what, and when) and an export record naming you as approver.</p>
+  </section>
+  {% endif %}
+
+  {% if history %}
+  <h2>Previous exports</h2>
+  <table class="data">
+    <thead><tr><th>When (UTC)</th><th>Approved by</th><th>Files</th><th>Verified</th><th>Problems</th><th>Folder</th></tr></thead>
+    <tbody>
+    {% for h in history %}
+      <tr><td>{{ h.finished_at[:16].replace("T", " ") }}</td><td>{{ h.approved_by }}</td><td>{{ h.files }}</td>
+          <td>{{ h.verified }}</td><td>{{ h.failure_count }}</td><td class="small"><code>{{ h.folder }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</main>
+<script>
+const st = document.getElementById("export-status");
+if (st && st.dataset.running === "1") {
+  const poll = async () => {
+    const j = await (await fetch("/api/export-status")).json();
+    st.querySelector(".msg").textContent = j.message;
+    if (j.running) setTimeout(poll, 1500); else location.reload();
+  };
+  setTimeout(poll, 1500);
+}
+document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", async () => {
+  const j = await (await fetch("/api/pick-folder", { method: "POST" })).json();
+  if (j.path) b.previousElementSibling.value = j.path;
+}));
+</script>
+{% endblock %}

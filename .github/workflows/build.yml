@@ -1,0 +1,80 @@
+# Desktop builds (Windows + 2 Macs, which use up build minutes fastest) run only when you
+# push a version tag (v0.4.0 etc.) or press "Run workflow" on the Actions tab.
+# Each build runs `self-test --strict` on itself, so a release can't ship with a missing
+# helper. On a version tag the builds are attached to a GitHub Release.
+name: Build desktop apps
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows }
+          - { os: macos-15,       name: mac-apple-silicon }
+          - { os: macos-15-intel, name: mac-intel }   # GitHub's last Intel Mac machine (until 2027)
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }   # Siegfried needs a recent Go
+
+      - name: Install The Ex-Files and PyInstaller
+        run: pip install -e ".[build]"
+
+      - name: Collect Siegfried and Tesseract
+        run: scripts/bundle_tools.sh build-tools
+
+      - name: Build the app
+        run: pyinstaller --noconfirm packaging/exfiles.spec
+
+      - name: Add helper programs to the app
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp -r build-tools "dist/The-Ex-Files/tools"
+            cp THIRD-PARTY-NOTICES.md LICENSE NOTICE "dist/The-Ex-Files/"
+          else
+            APP="dist/The Ex-Files.app"
+            cp -R build-tools "$APP/Contents/Resources/tools"
+            cp THIRD-PARTY-NOTICES.md LICENSE NOTICE "$APP/Contents/Resources/"
+            codesign --force --deep -s - "$APP"   # ad-hoc signature (needed on Apple Silicon)
+          fi
+
+      - name: Self-test the built app (fails the build if anything is missing)
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            "dist/The-Ex-Files/The-Ex-Files.exe" self-test --strict
+          else
+            "dist/The Ex-Files.app/Contents/MacOS/The-Ex-Files" self-test --strict
+          fi
+
+      - name: Package
+        run: |
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a -bd "../The-Ex-Files-${{ matrix.name }}.zip" The-Ex-Files > /dev/null
+          else
+            ditto -c -k --keepParent "The Ex-Files.app" "../The-Ex-Files-${{ matrix.name }}.zip"
+          fi
+          ls -la ../The-Ex-Files-*.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: The-Ex-Files-${{ matrix.name }}
+          path: The-Ex-Files-*.zip
+          retention-days: 3   # keeps storage use low; releases keep their own copies
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: The-Ex-Files-*.zip
